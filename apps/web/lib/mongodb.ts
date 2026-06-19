@@ -4,16 +4,7 @@
 
 import mongoose from "mongoose";
 
-const MONGODB_URI =
-  process.env.MONGODB_URI || process.env.DATABASE_URL;
 
-if (!MONGODB_URI) {
-  throw new Error(
-    "❌ Missing MongoDB connection string. Set MONGODB_URI or DATABASE_URL."
-  );
-}
-
-const mongoUri = MONGODB_URI as string;
 
 /* ========================
    Global cache typing
@@ -46,8 +37,16 @@ export async function dbConnect(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
+    const MONGODB_URI = process.env.MONGODB_URI || process.env.DATABASE_URL;
+
+    if (!MONGODB_URI) {
+      throw new Error(
+        "❌ Missing MongoDB connection string. Set MONGODB_URI or DATABASE_URL."
+      );
+    }
+
     cached.promise = mongoose
-      .connect(mongoUri, {
+      .connect(MONGODB_URI as string, {
         bufferCommands: false,
       })
       .then((m) => m);
